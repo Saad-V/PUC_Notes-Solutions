@@ -34,7 +34,7 @@ self.addEventListener('fetch', (event) => {
           // Always try the network first
           const networkResponse = await fetch(event.request);
           return networkResponse;
-        } catch (error) {
+        } catch {
           // If network fails (offline), serve the offline page
           const cache = await caches.open(CACHE_NAME);
           const cachedResponse = await cache.match(OFFLINE_URL);
