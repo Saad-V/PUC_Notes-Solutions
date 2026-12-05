@@ -1,8 +1,11 @@
+import { deepStrictEqual } from "node:assert";
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
-import { Parser } from "htmlparser2";
+import { DomUtils, Parser, parseDocument } from "htmlparser2";
 
 export const baselineFile = new URL("./routes.json", import.meta.url);
+export const semanticFile = new URL("./semantics.json", import.meta.url);
+const canonicalOrigin = "https://www.pucnotes-solutions.com";
 const legacyFile = new URL("../../Inventory/content/all_urls.csv", import.meta.url);
 const registryFile = new URL("../../Inventory/content/slug-registry.json", import.meta.url);
 const probes = [
@@ -53,32 +56,69 @@ function parseSitemap(xml: string): SitemapEntry[] {
 }
 
 function parsePage(html: string, pageUrl: URL) {
-  let inHead = false;
-  let inTitle = false;
-  let title = "";
-  let description: string | null = null;
-  let canonical: string | null = null;
-  const links = new Set<string>();
-  const parser = new Parser({
-    onopentag(tag, attributes) {
-      if (tag === "head") inHead = true;
-      if (inHead && tag === "title") inTitle = true;
-      if (inHead && tag === "meta" && attributes.name === "description") description = attributes.content;
-      if (inHead && tag === "link" && attributes.rel === "canonical") canonical = attributes.href;
-      if (tag === "a" && attributes.href?.startsWith("/") && !attributes.href.startsWith("//")) {
-        links.add(new URL(attributes.href, pageUrl).pathname);
-      }
-    },
-    ontext(text) {
-      if (inTitle) title += text;
-    },
-    onclosetag(tag) {
-      if (tag === "title") inTitle = false;
-      if (tag === "head") inHead = false;
-    },
+  const { children } = parseDocument(html);
+  const { findAll, findOne, textContent } = DomUtils;
+  const head = findOne((element) => element.name === "head", children);
+  const meta = findAll((element) => element.name === "meta", head?.children ?? []);
+  const internalLinks = new Set<string>();
+  const crawlLinks = new Set<string>();
+  const categoryCounts = [];
+
+  for (const anchor of findAll((element) => element.name === "a", children)) {
+    const href = anchor.attribs.href;
+    if (!href) continue;
+    const target = new URL(href, pageUrl);
+    if (target.origin !== pageUrl.origin && target.origin !== canonicalOrigin) continue;
+    if (href.startsWith("/") && !href.startsWith("//")) crawlLinks.add(target.pathname);
+    if (href.startsWith("#")) continue;
+    const destination = target.pathname + target.search + target.hash;
+    internalLinks.add(destination);
+    const count = findOne(
+      (element) => element.name === "span" && /^\d+ PDFs?$/.test(textContent(element).trim()),
+      anchor.children,
+    );
+    if (count) categoryCounts.push({ href: destination, count: parseInt(textContent(count), 10) });
+  }
+
+  const social = (prefix: string) => meta.flatMap(({ attribs }) => {
+    const name = attribs.property ?? attribs.name;
+    return name?.startsWith(prefix) && attribs.content !== undefined
+      ? [{ name, content: attribs.content }]
+      : [];
   });
-  parser.end(html);
-  return { title: title || null, description, canonical, links };
+  const counts = (elementName: string, pattern: RegExp) =>
+    findAll((element) => element.name === elementName, children)
+      .flatMap((element) => {
+        const match = pattern.exec(textContent(element).trim());
+        return match ? [Number(match[1])] : [];
+      });
+
+  const title = findOne((element) => element.name === "title", head?.children ?? []);
+  const canonical = findOne(
+    (element) => element.name === "link" && element.attribs.rel === "canonical", head?.children ?? [],
+  );
+  return {
+    title: title ? textContent(title) || null : null,
+    description: meta.find(({ attribs }) => attribs.name === "description")?.attribs.content ?? null,
+    canonical: canonical?.attribs.href ?? null,
+    crawlLinks,
+    semantics: {
+      h1: findAll((element) => element.name === "h1", children)
+        .map((heading) => textContent(heading).replace(/\s+/g, " ").trim()),
+      internalLinks: [...internalLinks].sort(),
+      categoryCounts,
+      totalResourceCounts: counts("span", /^(\d+) total resources?$/),
+      availableResourceCounts: counts("p", /^(\d+) resources? available$/),
+      openGraph: social("og:"),
+      twitter: social("twitter:"),
+      robotsMeta: meta.flatMap(({ attribs }) => {
+        const name = attribs.name?.toLowerCase();
+        return name && ["robots", "googlebot", "googlebot-news", "bingbot"].includes(name)
+          ? [{ name, content: attribs.content ?? "" }]
+          : [];
+      }),
+    },
+  };
 }
 
 async function readPage(origin: string, path: string) {
@@ -92,14 +132,16 @@ async function readPage(origin: string, path: string) {
     : rawLocation;
   const contentType = response.headers.get("content-type")?.split(";")[0] ?? null;
   const body = await response.text();
-  const { links, ...metadata } = parsePage(contentType === "text/html" ? body : "", url);
+  const { crawlLinks, semantics, ...metadata } = parsePage(contentType === "text/html" ? body : "", url);
   return {
     path,
     status: response.status,
     location,
     contentType,
     ...metadata,
-    links,
+    crawlLinks,
+    semantics: { ...semantics, xRobotsTag: response.headers.get("x-robots-tag") },
+    robotsTxt: path === "/robots.txt" ? body : null,
   };
 }
 
@@ -129,12 +171,14 @@ export async function captureBaseline(origin: string) {
     const batch = await Promise.all(pending.splice(0, 8).map((path) => readPage(origin, path)));
     for (const page of batch) pages.set(page.path, page);
     if (!pending.length) {
-      pending = [...new Set([...pages.values()].flatMap(({ links }) => [...links]))]
+      pending = [...new Set([...pages.values()].flatMap(({ crawlLinks }) => [...crawlLinks]))]
         .filter((path) => !pages.has(path)).sort();
     }
   }
 
-  return {
+  const probePages = await Promise.all([...probes, ...endpoints].sort().map((path) => readPage(origin, path)));
+  const orderedPages = [...pages.keys()].sort().map((path) => pages.get(path)!);
+  const routes = {
     legacyPaths,
     registeredPaths,
     categoryPaths: [...pages.keys()].filter((path) => path.split("/").length === 3).sort(),
@@ -143,20 +187,46 @@ export async function captureBaseline(origin: string) {
       contentType: sitemapResponse.headers.get("content-type")?.split(";")[0] ?? null,
       entries: sitemap,
     },
-    pages: [...pages.keys()].sort().map((path) => {
-      const { path: pagePath, status, location, contentType, title, description, canonical } = pages.get(path)!;
-      return { path: pagePath, status, location, contentType, title, description, canonical };
-    }),
-    probes: await Promise.all([...probes, ...endpoints].sort().map(async (path) => {
-      const { status, location, contentType } = await readPage(origin, path);
-      return { path, status, location, contentType };
-    })),
+    pages: orderedPages.map(({ path, status, location, contentType, title, description, canonical }) =>
+      ({ path, status, location, contentType, title, description, canonical })),
+    probes: probePages.map(({ path, status, location, contentType }) => ({ path, status, location, contentType })),
   };
+  const robotsTxt = probePages.find(({ path }) => path === "/robots.txt")?.robotsTxt ?? "";
+  return {
+    routes,
+    semantics: {
+      pages: orderedPages.map(({ path, semantics }) => ({ path, ...semantics })),
+      probes: probePages.filter(({ contentType }) => contentType === "text/html")
+        .map(({ path, semantics }) => ({ path, ...semantics })),
+      robotsTxt: robotsTxt.split(/\r?\n/).map((line) => line.replace(/#.*$/, "").trim()).filter(Boolean),
+    },
+  };
+}
+
+function formatSemantics(semantics: Awaited<ReturnType<typeof captureBaseline>>["semantics"]) {
+  const formatRows = (rows: readonly unknown[]) => rows.map((row) => "    " + JSON.stringify(row)).join(",\n");
+  // Keep each route on one line so fixture diffs are keyed by route.
+  return [
+    "{",
+    '  "pages": [',
+    formatRows(semantics.pages),
+    "  ],",
+    '  "probes": [',
+    formatRows(semantics.probes),
+    "  ],",
+    '  "robotsTxt": [',
+    formatRows(semantics.robotsTxt),
+    "  ]",
+    "}",
+    "",
+  ].join("\n");
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const origin = process.argv[2] ?? "http://127.0.0.1:4317";
-  const snapshot = await captureBaseline(origin);
-  await writeFile(baselineFile, JSON.stringify(snapshot, null, 2) + "\n");
-  console.log(`Recorded ${snapshot.pages.length} pages and ${snapshot.sitemap.entries.length} sitemap entries`);
+  const { routes, semantics } = await captureBaseline(origin);
+  // Add semantic expectations only if the existing route snapshot still matches.
+  deepStrictEqual(routes, JSON.parse(await readFile(baselineFile, "utf8")));
+  await writeFile(semanticFile, formatSemantics(semantics));
+  console.log(`Recorded semantic signals for ${routes.pages.length} pages after checking the existing route baseline`);
 }

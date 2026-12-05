@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import inventory from "../../Inventory/content/resources.json";
 import { expect, test } from "./fixtures";
 
 const category = "/2nd-puc-physics/chapter-notes";
@@ -94,6 +95,12 @@ test("ready and granted events unlock for five hours, survive reload, then expir
   await emit(page, "close");
   await page.clock.runFor(800);
   await expect(page.getByText("5-Hour Unlimited Pass Active")).toBeVisible();
+  const destinations = page.getByRole("main").locator('a[target="_blank"]');
+  const expectedDestinations = inventory["2nd-pu-notes-physics"]
+    .filter(({ resourceType }) => resourceType === "chapter_notes").map(({ pdfUrl }) => pdfUrl);
+  await expect(destinations).toHaveCount(expectedDestinations.length);
+  expect(await destinations.evaluateAll((links) => links.map((link) => link.getAttribute("href"))))
+    .toEqual(expectedDestinations);
   const until = Number(await unlockUntil(page));
   const remaining = until - await page.evaluate(() => Date.now());
   expect(remaining).toBeGreaterThanOrEqual(fiveHoursMs - 2_000);
@@ -120,6 +127,16 @@ test("closing early keeps links locked and allows retry", async ({ page }) => {
   await expect(page.getByText("Requesting ad...")).toBeVisible();
   expect(await page.evaluate(() => (window as unknown as { mockAd: MockAdControls }).mockAd.requests.length)).toBe(2);
 });
+
+for (const [state, value] of [["expired", "1"], ["invalid", "invalid-unlock-time"]]) {
+  test(`a stored ${state} pass is removed during restoration`, async ({ page }) => {
+    await page.addInitScript(({ key, value }) => localStorage.setItem(key, value), { key, value });
+    await page.goto(category);
+    await expect(page.getByText("Unlock Full PDF Access")).toBeVisible();
+    expect(await unlockUntil(page)).toBeNull();
+    await expect(page.getByRole("main").locator('a[target="_blank"]')).toHaveCount(0);
+  });
+}
 
 for (const failure of ["no fill", "unsupported format", "request timeout"] as const) {
   test(`${failure} triggers the five-second fallback`, async ({ page }) => {
