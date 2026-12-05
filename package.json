@@ -15,7 +15,8 @@
     "build:baseline": "node tests/baseline/build.mjs",
     "test:e2e": "playwright test",
     "baseline:capture": "node tests/baseline/capture.mts",
-    "baseline:content": "node tests/baseline/content-fingerprint.mjs"
+    "baseline:content": "node tests/baseline/content-fingerprint.mjs",
+    "audit:report": "node scripts/dependency-audit.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",
