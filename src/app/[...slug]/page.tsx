@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import {
-  resolveSlug, getAllSlugs, getMetadata, getAllCategorySlugs,
+  resolveSlug, getAllSlugs, getMetadata, getSupportedCategorySlugs,
   getClass, getStream, getSubject, getSubjectBySlug,
   getCategoryMeta,
 } from "@/lib/data";
@@ -23,12 +23,15 @@ interface PageProps {
 // Static generation
 // ──────────────────────────────────────────────
 
-export async function generateStaticParams() {
-  // Single-segment slugs (existing pages)
-  const singleSlugs = getAllSlugs().map((slug) => ({ slug: [slug] }));
+export const dynamicParams = false;
 
-  // Two-segment slugs (new category pages: subject/category)
-  const categorySlugs = getAllCategorySlugs().map(([subjectSlug, categorySlug]) => ({
+export async function generateStaticParams() {
+  // Dedicated App Router pages already export these registry entries.
+  const dedicatedPages = new Set(["about", "contact", "privacy-policy", "terms-conditions"]);
+  const singleSlugs = getAllSlugs().filter((slug) => !dedicatedPages.has(slug)).map((slug) => ({ slug: [slug] }));
+
+  // Export every route accepted by the legacy dispatcher. The sitemap uses its own inventory.
+  const categorySlugs = getSupportedCategorySlugs().map(([subjectSlug, categorySlug]) => ({
     slug: [subjectSlug, categorySlug],
   }));
 
