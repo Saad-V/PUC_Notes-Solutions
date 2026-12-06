@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
+const preview = process.env.PUC_BUILD_MODE === "preview";
 const nextConfig: NextConfig = {
-  /* config options here */
+  output: "export",
+  ...(preview ? { distDir: "out-preview" } : {}),
 };
 
 export default nextConfig;

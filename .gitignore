@@ -41,3 +41,9 @@ yarn-error.log*
 next-env.d.ts
 /playwright-report/
 /test-results/
+
+# Cloudflare generated files and local secrets
+/out-preview/
+/.wrangler/
+/.worker-dist/
+.dev.vars*
