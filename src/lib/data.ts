@@ -264,8 +264,16 @@ export function getAllSlugs(): string[] {
   return Object.keys(getSlugRegistry());
 }
 
+/** Every category route accepted by the legacy subject dispatcher, including placeholders. */
+export function getSupportedCategorySlugs(): [string, string][] {
+  const categories = Object.values(RESOURCE_TYPE_META);
+  return Object.entries(getSlugRegistry())
+    .filter(([, entry]) => entry.type === 'subject')
+    .flatMap(([slug]) => categories.map(({ slug: category }): [string, string] => [slug, category]));
+}
+
 /**
- * Get all category slugs for sitemap and static generation.
+ * Get the populated primary subject category paths for the sitemap.
  * Returns an array of [subjectSlug, categorySlug] pairs.
  */
 export function getAllCategorySlugs(): [string, string][] {

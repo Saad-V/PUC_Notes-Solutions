@@ -1,14 +1,14 @@
 # npm dependency audit
 
-Captured 2026-12-05 UTC with Node v25.2.1 and npm 11.6.2.
-Parsed lockfile SHA-256 `60ea2c908dc46e90c5c04a0fcc783d25042793c9e1a1cf2d201b439e1363e319`.
+Captured 2026-12-06 UTC with Node v25.2.1 and npm 11.6.2.
+Parsed lockfile SHA-256 `9a11ef07098962c1e11fae8b9a86f5663de155da0fe3a4184a7e1cd2e9e682f7`.
 
 Run `npm ci` and `npm run audit:report` from the repository root to refresh this report. For the original registry output, run `npm audit --json` and `npm audit --omit=dev --json`. npm returns a nonzero status when it reports vulnerabilities. Results can change as the registry updates.
 
 | Scope | Low | Moderate | High | Critical | Affected packages |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Full dependency tree | 0 | 15 | 15 | 3 | 33 |
-| Production only | 0 | 8 | 15 | 3 | 26 |
+| Full dependency tree | 0 | 14 | 10 | 0 | 24 |
+| Production only | 0 | 8 | 10 | 0 | 18 |
 
 Counts are affected packages as reported by npm. A package can have multiple advisories or a finding inherited from another package. Paths show the shortest logical chain npm returned for each top-level dependency and affected version. A reported fix is a proposed resolution and needs compatibility checks and a fresh audit.
 
@@ -35,12 +35,6 @@ See the [runtime and cutover assessment](migration-baseline.md#dependency-risk-b
 - [GHSA-6prh-2h8m-c8cw](https://github.com/advisories/GHSA-6prh-2h8m-c8cw) (moderate, npm ID 1244498, in production audit), affected range `<1.32.0`.
 - [GHSA-6qxp-vccf-f47h](https://github.com/advisories/GHSA-6qxp-vccf-f47h) (high, npm ID 1250728, in production audit), affected range `>=1.12.0 <1.31.0`.
 
-### `@tailwindcss/postcss`
-
-- Full audit reports **moderate** severity. Affected locked versions `4.3.1`. npm reports a fix without specifying a target version.
-  - `@tailwindcss/postcss@4.3.1`
-- npm also attributes this finding to `postcss`. See the corresponding package advisories.
-
 ### `@ts-morph/common`
 
 - Both audits report **moderate** severity. Affected locked versions `0.27.0`. npm reports a fix without specifying a target version.
@@ -50,37 +44,37 @@ See the [runtime and cutover assessment](migration-baseline.md#dependency-risk-b
 ### `@typescript-eslint/eslint-plugin`
 
 - Full audit reports **moderate** severity. Affected locked versions `8.62.0`. npm reports a fix without specifying a target version.
-  - `eslint-config-next@16.2.9 → typescript-eslint@8.62.0 → @typescript-eslint/eslint-plugin@8.62.0`
+  - `eslint-config-next@16.4.5 → typescript-eslint@8.62.0 → @typescript-eslint/eslint-plugin@8.62.0`
 - npm also attributes this finding to `@typescript-eslint/type-utils`, `@typescript-eslint/utils`. See the corresponding package advisories.
 
 ### `@typescript-eslint/parser`
 
 - Full audit reports **moderate** severity. Affected locked versions `8.62.0`. npm reports a fix without specifying a target version.
-  - `eslint-config-next@16.2.9 → typescript-eslint@8.62.0 → @typescript-eslint/parser@8.62.0`
+  - `eslint-config-next@16.4.5 → typescript-eslint@8.62.0 → @typescript-eslint/parser@8.62.0`
 - npm also attributes this finding to `@typescript-eslint/typescript-estree`. See the corresponding package advisories.
 
 ### `@typescript-eslint/type-utils`
 
 - Full audit reports **moderate** severity. Affected locked versions `8.62.0`. npm reports a fix without specifying a target version.
-  - `eslint-config-next@16.2.9 → typescript-eslint@8.62.0 → @typescript-eslint/eslint-plugin@8.62.0 → @typescript-eslint/type-utils@8.62.0`
+  - `eslint-config-next@16.4.5 → typescript-eslint@8.62.0 → @typescript-eslint/eslint-plugin@8.62.0 → @typescript-eslint/type-utils@8.62.0`
 - npm also attributes this finding to `@typescript-eslint/typescript-estree`, `@typescript-eslint/utils`. See the corresponding package advisories.
 
 ### `@typescript-eslint/typescript-estree`
 
 - Full audit reports **moderate** severity. Affected locked versions `8.62.0`. npm reports a fix without specifying a target version.
-  - `eslint-config-next@16.2.9 → typescript-eslint@8.62.0 → @typescript-eslint/typescript-estree@8.62.0`
+  - `eslint-config-next@16.4.5 → typescript-eslint@8.62.0 → @typescript-eslint/typescript-estree@8.62.0`
 - npm also attributes this finding to `minimatch`. See the corresponding package advisories.
 
 ### `@typescript-eslint/utils`
 
 - Full audit reports **moderate** severity. Affected locked versions `8.62.0`. npm reports a fix without specifying a target version.
-  - `eslint-config-next@16.2.9 → typescript-eslint@8.62.0 → @typescript-eslint/utils@8.62.0`
+  - `eslint-config-next@16.4.5 → typescript-eslint@8.62.0 → @typescript-eslint/utils@8.62.0`
 - npm also attributes this finding to `@typescript-eslint/typescript-estree`. See the corresponding package advisories.
 
 ### `baseline-browser-mapping`
 
 - Both audits report **moderate** severity. Affected locked versions `2.10.40`. npm reports a fix without specifying a target version.
-  - `next@16.2.9 → baseline-browser-mapping@2.10.40`
+  - `next@16.4.5 → baseline-browser-mapping@2.10.40`
   - `shadcn@4.11.1 → browserslist@4.28.4 → baseline-browser-mapping@2.10.40`
 - [GHSA-w5vr-8v7q-w6rv](https://github.com/advisories/GHSA-w5vr-8v7q-w6rv) (moderate, npm ID 1193686, in production audit), affected range `>=2.0.0 <2.11.0`.
 
@@ -93,7 +87,7 @@ See the [runtime and cutover assessment](migration-baseline.md#dependency-risk-b
 ### `brace-expansion`
 
 - Full audit reports **high** severity. Affected locked versions `1.1.15`, `5.0.6`. npm reports a fix without specifying a target version.
-  - `eslint-config-next@16.2.9 → typescript-eslint@8.62.0 → @typescript-eslint/typescript-estree@8.62.0 → minimatch@10.2.5 → brace-expansion@5.0.6`
+  - `eslint-config-next@16.4.5 → typescript-eslint@8.62.0 → @typescript-eslint/typescript-estree@8.62.0 → minimatch@10.2.5 → brace-expansion@5.0.6`
   - `eslint@9.39.4 → minimatch@3.1.5 → brace-expansion@1.1.15`
   - `shadcn@4.11.1 → ts-morph@26.0.0 → @ts-morph/common@0.27.0 → minimatch@10.2.5 → brace-expansion@5.0.6`
 - Production audit reports **high** severity. Affected locked versions `5.0.6`. npm reports a fix without specifying a target version.
@@ -117,17 +111,6 @@ See the [runtime and cutover assessment](migration-baseline.md#dependency-risk-b
   - `shadcn@4.11.1 → browserslist@4.28.4`
 - [GHSA-c83g-rgw3-j3cx](https://github.com/advisories/GHSA-c83g-rgw3-j3cx) (high, npm ID 1153171, in production audit), affected range `<=4.28.6`.
 - [GHSA-73wf-gq98-2v4g](https://github.com/advisories/GHSA-73wf-gq98-2v4g) (high, npm ID 1153172, in production audit), affected range `<=4.28.6`.
-
-### `cross-spawn`
-
-- Full audit reports **critical** severity. Affected locked versions `7.0.6`. npm reports a fix without specifying a target version.
-  - `eslint@9.39.4 → cross-spawn@7.0.6`
-  - `shadcn@4.11.1 → @modelcontextprotocol/sdk@1.29.0 → cross-spawn@7.0.6`
-- Production audit reports **critical** severity. Affected locked versions `7.0.6`. npm reports a fix without specifying a target version.
-  - `shadcn@4.11.1 → @modelcontextprotocol/sdk@1.29.0 → cross-spawn@7.0.6`
-- [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) (critical, npm ID 1250823, in production audit), affected range `>=7.0.0 <7.1.0`.
-- [GHSA-m6qr-m48x-3xhh](https://github.com/advisories/GHSA-m6qr-m48x-3xhh) (high, npm ID 1251546, in production audit), affected range `>=7.0.4 <7.1.0`.
-- [GHSA-w3gc-668g-rf8f](https://github.com/advisories/GHSA-w3gc-668g-rf8f) (high, npm ID 1251581, in production audit), affected range `>=7.0.0 <7.1.1`.
 
 ### `fast-uri`
 
@@ -191,82 +174,18 @@ See the [runtime and cutover assessment](migration-baseline.md#dependency-risk-b
 ### `minimatch`
 
 - Full audit reports **moderate** severity. Affected locked versions `10.2.5`. npm reports a fix without specifying a target version.
-  - `eslint-config-next@16.2.9 → typescript-eslint@8.62.0 → @typescript-eslint/typescript-estree@8.62.0 → minimatch@10.2.5`
+  - `eslint-config-next@16.4.5 → typescript-eslint@8.62.0 → @typescript-eslint/typescript-estree@8.62.0 → minimatch@10.2.5`
   - `shadcn@4.11.1 → ts-morph@26.0.0 → @ts-morph/common@0.27.0 → minimatch@10.2.5`
 - Production audit reports **moderate** severity. Affected locked versions `10.2.5`. npm reports a fix without specifying a target version.
   - `shadcn@4.11.1 → ts-morph@26.0.0 → @ts-morph/common@0.27.0 → minimatch@10.2.5`
 - [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) (moderate, npm ID 1244623, in production audit), affected range `>=7.0.0 <11.0.1`.
 - [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4) (moderate, npm ID 1251034, in production audit), affected range `>=7.4.0 <=11.0.7`.
 
-### `nanoid`
-
-- Full audit reports **high** severity. Affected locked versions `3.3.15`. npm reports a fix without specifying a target version.
-  - `@tailwindcss/postcss@4.3.1 → postcss@8.5.15 → nanoid@3.3.15`
-  - `next@16.2.9 → postcss@8.4.31 → nanoid@3.3.15`
-- Production audit reports **high** severity. Affected locked versions `3.3.15`. npm reports a fix without specifying a target version.
-  - `next@16.2.9 → postcss@8.4.31 → nanoid@3.3.15`
-  - `shadcn@4.11.1 → postcss@8.5.15 → nanoid@3.3.15`
-- [GHSA-28wg-ghj8-5hjv](https://github.com/advisories/GHSA-28wg-ghj8-5hjv) (high, npm ID 1138811, in production audit), affected range `<3.3.16`.
-- [GHSA-2v37-7h3g-55p8](https://github.com/advisories/GHSA-2v37-7h3g-55p8) (high, npm ID 1139427, in production audit), affected range `<3.3.18`.
-
-### `next`
-
-- Both audits report **critical** severity. Affected locked versions `16.2.9`. npm proposes `next@16.5.0`.
-  - `@vercel/analytics@2.0.1 → next@16.2.9`
-  - `@vercel/speed-insights@2.0.0 → next@16.2.9`
-  - `next@16.2.9`
-- npm also attributes this finding to `postcss`, `sharp`. See the corresponding package advisories.
-- [GHSA-6gpp-xcg3-4w24](https://github.com/advisories/GHSA-6gpp-xcg3-4w24) (high, npm ID 1124170, in production audit), affected range `>=16.0.0 <16.2.11`.
-- [GHSA-m99w-x7hq-7vfj](https://github.com/advisories/GHSA-m99w-x7hq-7vfj) (high, npm ID 1124171, in production audit), affected range `>=16.0.0 <16.2.11`.
-- [GHSA-89xv-2m56-2m9x](https://github.com/advisories/GHSA-89xv-2m56-2m9x) (high, npm ID 1124184, in production audit), affected range `>=16.0.0 <16.2.11`.
-- [GHSA-68g3-v927-f742](https://github.com/advisories/GHSA-68g3-v927-f742) (moderate, npm ID 1124186, in production audit), affected range `>=16.0.0 <16.2.11`.
-- [GHSA-4633-3j49-mh5q](https://github.com/advisories/GHSA-4633-3j49-mh5q) (moderate, npm ID 1124188, in production audit), affected range `>=16.0.0 <16.2.11`.
-- [GHSA-4c39-4ccg-62r3](https://github.com/advisories/GHSA-4c39-4ccg-62r3) (moderate, npm ID 1124190, in production audit), affected range `>=16.0.0 <16.2.11`.
-- [GHSA-p9j2-gv94-2wf4](https://github.com/advisories/GHSA-p9j2-gv94-2wf4) (high, npm ID 1124192, in production audit), affected range `>=16.0.0 <16.2.11`.
-- [GHSA-q8wf-6r8g-63ch](https://github.com/advisories/GHSA-q8wf-6r8g-63ch) (moderate, npm ID 1124194, in production audit), affected range `>=16.0.0 <16.2.11`.
-- [GHSA-955p-x3mx-jcvp](https://github.com/advisories/GHSA-955p-x3mx-jcvp) (moderate, npm ID 1124196, in production audit), affected range `>=16.0.0 <16.2.11`.
-- [GHSA-p293-qw3h-jr36](https://github.com/advisories/GHSA-p293-qw3h-jr36) (critical, npm ID 1193676, in production audit), affected range `>=16.0.0 <16.3.3`.
-- [GHSA-2xp9-vwfh-vxw4](https://github.com/advisories/GHSA-2xp9-vwfh-vxw4) (critical, npm ID 1193732, in production audit), affected range `>=16.0.0 <16.3.3`.
-- [GHSA-vcvr-r3jv-pc5j](https://github.com/advisories/GHSA-vcvr-r3jv-pc5j) (critical, npm ID 1240609, in production audit), affected range `>=16.2.0 <16.3.6`.
-- [GHSA-4jqv-mc3x-m676](https://github.com/advisories/GHSA-4jqv-mc3x-m676) (moderate, npm ID 1241490, in production audit), affected range `>=16.0.0 <16.3.8`.
-- [GHSA-39w2-rjm5-chcv](https://github.com/advisories/GHSA-39w2-rjm5-chcv) (low, npm ID 1241492, in production audit), affected range `>=16.0.0 <16.3.8`.
-- [GHSA-f87g-xv8r-7p7x](https://github.com/advisories/GHSA-f87g-xv8r-7p7x) (moderate, npm ID 1241493, in production audit), affected range `>=16.0.0 <16.3.8`.
-- [GHSA-mcj8-r9mp-w47p](https://github.com/advisories/GHSA-mcj8-r9mp-w47p) (moderate, npm ID 1241495, in production audit), affected range `>=16.0.0 <16.3.8`.
-- [GHSA-cjq9-62q9-8jv4](https://github.com/advisories/GHSA-cjq9-62q9-8jv4) (high, npm ID 1241496, in production audit), affected range `>=16.0.0 <16.3.8`.
-- [GHSA-2464-fhr4-w9xw](https://github.com/advisories/GHSA-2464-fhr4-w9xw) (critical, npm ID 1242816, in production audit), affected range `>=16.0.0 <=16.4.0`.
-- [GHSA-p3m5-59mp-jv5r](https://github.com/advisories/GHSA-p3m5-59mp-jv5r) (high, npm ID 1242818, in production audit), affected range `>=16.0.0 <=16.4.0`.
-- [GHSA-673q-mjm6-r5xr](https://github.com/advisories/GHSA-673q-mjm6-r5xr) (critical, npm ID 1242859, in production audit), affected range `>=16.0.0 <=16.4.0`.
-- [GHSA-vc7v-qv4w-wrv8](https://github.com/advisories/GHSA-vc7v-qv4w-wrv8) (moderate, npm ID 1247712, in production audit), affected range `>=16.2.0 <=16.4.4`.
-- [GHSA-7qx7-33qx-rqx2](https://github.com/advisories/GHSA-7qx7-33qx-rqx2) (moderate, npm ID 1248078, in production audit), affected range `>=16.0.0 <=16.4.4`.
-- [GHSA-f3mh-rxg3-f5g2](https://github.com/advisories/GHSA-f3mh-rxg3-f5g2) (moderate, npm ID 1248080, in production audit), affected range `>=16.0.0 <=16.4.4`.
-- [GHSA-pc58-hwjq-p385](https://github.com/advisories/GHSA-pc58-hwjq-p385) (moderate, npm ID 1248083, in production audit), affected range `>=16.0.0 <=16.4.4`.
-- [GHSA-rhh4-g77r-r9qj](https://github.com/advisories/GHSA-rhh4-g77r-r9qj) (moderate, npm ID 1248084, in production audit), affected range `>=16.0.0 <=16.4.4`.
-
-### `postcss`
-
-- Full audit reports **high** severity. Affected locked versions `8.4.31`, `8.5.15`. npm proposes `next@16.5.0`.
-  - `@tailwindcss/postcss@4.3.1 → postcss@8.5.15`
-  - `next@16.2.9 → postcss@8.4.31`
-  - `shadcn@4.11.1 → postcss@8.5.15`
-- Production audit reports **high** severity. Affected locked versions `8.4.31`, `8.5.15`. npm proposes `next@16.5.0`.
-  - `next@16.2.9 → postcss@8.4.31`
-  - `shadcn@4.11.1 → postcss@8.5.15`
-- [GHSA-qx2v-qp2m-jg93](https://github.com/advisories/GHSA-qx2v-qp2m-jg93) (moderate, npm ID 1117015, in production audit), affected range `<8.5.10`.
-- [GHSA-6g55-p6wh-862q](https://github.com/advisories/GHSA-6g55-p6wh-862q) (high, npm ID 1124252, in production audit), affected range `<=8.5.11`.
-- [GHSA-fxqj-rqcc-2cmp](https://github.com/advisories/GHSA-fxqj-rqcc-2cmp) (moderate, npm ID 1130709, in production audit), affected range `<=8.5.22`.
-- [GHSA-r28c-9q8g-f849](https://github.com/advisories/GHSA-r28c-9q8g-f849) (high, npm ID 1139510, in production audit), affected range `<=8.5.17`.
-
 ### `postcss-selector-parser`
 
 - Both audits report **moderate** severity. Affected locked versions `7.1.4`. npm reports a fix without specifying a target version.
   - `shadcn@4.11.1 → postcss-selector-parser@7.1.4`
 - [GHSA-rj75-hqrm-r3gf](https://github.com/advisories/GHSA-rj75-hqrm-r3gf) (moderate, npm ID 1243380, in production audit), affected range `>=7.0.0 <7.1.6`.
-
-### `proxy-addr`
-
-- Both audits report **critical** severity. Affected locked versions `2.0.7`. npm reports a fix without specifying a target version.
-  - `shadcn@4.11.1 → @modelcontextprotocol/sdk@1.29.0 → express@5.2.1 → proxy-addr@2.0.7`
-- [GHSA-jqcg-44mw-7w3h](https://github.com/advisories/GHSA-jqcg-44mw-7w3h) (critical, npm ID 1241210, in production audit), affected range `>=1.1.0 <2.0.8`.
 
 ### `qs`
 
@@ -281,24 +200,6 @@ See the [runtime and cutover assessment](migration-baseline.md#dependency-risk-b
 - Both audits report **high** severity. Affected locked versions `4.11.1`. npm reports a fix without specifying a target version.
   - `shadcn@4.11.1`
 - npm also attributes this finding to `ts-morph`, `zod`. See the corresponding package advisories.
-
-### `sharp`
-
-- Both audits report **high** severity. Affected locked versions `0.34.5`. npm proposes `next@16.5.0`.
-  - `next@16.2.9 → sharp@0.34.5`
-- [GHSA-f88m-g3jw-g9cj](https://github.com/advisories/GHSA-f88m-g3jw-g9cj) (high, npm ID 1124066, in production audit), affected range `<0.35.0`.
-- [GHSA-rgj7-g3m4-5g8c](https://github.com/advisories/GHSA-rgj7-g3m4-5g8c) (high, npm ID 1193725, in production audit), affected range `<0.35.4`.
-- [GHSA-wq5f-xc86-pv6w](https://github.com/advisories/GHSA-wq5f-xc86-pv6w) (high, npm ID 1241331, in production audit), affected range `<0.35.5`.
-
-### `source-map-js`
-
-- Full audit reports **high** severity. Affected locked versions `1.2.1`. npm reports a fix without specifying a target version.
-  - `@tailwindcss/postcss@4.3.1 → @tailwindcss/node@4.3.1 → source-map-js@1.2.1`
-  - `next@16.2.9 → postcss@8.4.31 → source-map-js@1.2.1`
-- Production audit reports **high** severity. Affected locked versions `1.2.1`. npm reports a fix without specifying a target version.
-  - `next@16.2.9 → postcss@8.4.31 → source-map-js@1.2.1`
-  - `shadcn@4.11.1 → postcss@8.5.15 → source-map-js@1.2.1`
-- [GHSA-68fv-2mgg-jv7q](https://github.com/advisories/GHSA-68fv-2mgg-jv7q) (high, npm ID 1241209, in production audit), affected range `>=1.0.0 <1.2.2`.
 
 ### `systeminformation`
 
@@ -317,41 +218,13 @@ See the [runtime and cutover assessment](migration-baseline.md#dependency-risk-b
 ### `typescript-eslint`
 
 - Full audit reports **moderate** severity. Affected locked versions `8.62.0`. npm reports a fix without specifying a target version.
-  - `eslint-config-next@16.2.9 → typescript-eslint@8.62.0`
+  - `eslint-config-next@16.4.5 → typescript-eslint@8.62.0`
 - npm also attributes this finding to `@typescript-eslint/eslint-plugin`, `@typescript-eslint/parser`, `@typescript-eslint/typescript-estree`, `@typescript-eslint/utils`. See the corresponding package advisories.
-
-### `undici`
-
-- Both audits report **high** severity. Affected locked versions `7.28.0`. npm reports a fix without specifying a target version.
-  - `shadcn@4.11.1 → undici@7.28.0`
-- [GHSA-8xcm-r25x-g524](https://github.com/advisories/GHSA-8xcm-r25x-g524) (moderate, npm ID 1130715, in production audit), affected range `>=7.0.0 <7.29.0`.
-- [GHSA-4cwx-7wf7-3272](https://github.com/advisories/GHSA-4cwx-7wf7-3272) (high, npm ID 1130718, in production audit), affected range `>=7.0.0 <7.29.0`.
-- [GHSA-m8rv-5g2x-5cg5](https://github.com/advisories/GHSA-m8rv-5g2x-5cg5) (moderate, npm ID 1130726, in production audit), affected range `>=7.0.0 <7.29.0`.
-- [GHSA-jr45-8vmc-qm54](https://github.com/advisories/GHSA-jr45-8vmc-qm54) (moderate, npm ID 1130729, in production audit), affected range `>=7.0.0 <7.29.0`.
-- [GHSA-v3r7-h72x-cjcm](https://github.com/advisories/GHSA-v3r7-h72x-cjcm) (moderate, npm ID 1130731, in production audit), affected range `>=7.0.0 <7.29.0`.
-- [GHSA-3wwx-pv8p-q78v](https://github.com/advisories/GHSA-3wwx-pv8p-q78v) (moderate, npm ID 1239933, in production audit), affected range `>=7.28.0 <7.29.1`.
-- [GHSA-pmjh-fq2x-6v4x](https://github.com/advisories/GHSA-pmjh-fq2x-6v4x) (moderate, npm ID 1240036, in production audit), affected range `>=7.11.0 <7.29.1`.
-- [GHSA-r53p-7pc4-xj5r](https://github.com/advisories/GHSA-r53p-7pc4-xj5r) (low, npm ID 1240038, in production audit), affected range `>=7.0.0 <7.29.1`.
-- [GHSA-rfgv-xxqx-mfg5](https://github.com/advisories/GHSA-rfgv-xxqx-mfg5) (high, npm ID 1240041, in production audit), affected range `>=7.0.0 <7.29.1`.
-- [GHSA-3xpg-4rpp-hhhm](https://github.com/advisories/GHSA-3xpg-4rpp-hhhm) (moderate, npm ID 1240044, in production audit), affected range `>=7.15.0 <7.29.1`.
-- [GHSA-2jfj-6hjv-fm6j](https://github.com/advisories/GHSA-2jfj-6hjv-fm6j) (moderate, npm ID 1240046, in production audit), affected range `>=7.0.0 <7.29.1`.
-- [GHSA-2gqq-gqf2-x968](https://github.com/advisories/GHSA-2gqq-gqf2-x968) (low, npm ID 1240048, in production audit), affected range `>=7.1.0 <7.29.1`.
-- [GHSA-w293-vg96-wgc3](https://github.com/advisories/GHSA-w293-vg96-wgc3) (high, npm ID 1240050, in production audit), affected range `>=7.24.1 <7.29.1`.
-- [GHSA-8436-99hf-9mmv](https://github.com/advisories/GHSA-8436-99hf-9mmv) (low, npm ID 1240052, in production audit), affected range `>=7.0.0 <7.29.1`.
-- [GHSA-rx4f-c7p8-82vq](https://github.com/advisories/GHSA-rx4f-c7p8-82vq) (moderate, npm ID 1240055, in production audit), affected range `>=7.0.0 <7.29.1`.
-- [GHSA-4qv8-2p9j-2685](https://github.com/advisories/GHSA-4qv8-2p9j-2685) (moderate, npm ID 1243078, in production audit), affected range `>=7.0.0 <7.30.1`.
-- [GHSA-f72v-6w45-q472](https://github.com/advisories/GHSA-f72v-6w45-q472) (moderate, npm ID 1243081, in production audit), affected range `>=7.15.0 <7.30.1`.
-- [GHSA-xjj6-f33q-929c](https://github.com/advisories/GHSA-xjj6-f33q-929c) (high, npm ID 1243113, in production audit), affected range `>=7.18.0 <7.30.1`.
-- [GHSA-4w7w-5xrc-9h26](https://github.com/advisories/GHSA-4w7w-5xrc-9h26) (high, npm ID 1243473, in production audit), affected range `>=7.0.0 <7.30.1`.
-- [GHSA-2m5v-pch6-74hx](https://github.com/advisories/GHSA-2m5v-pch6-74hx) (high, npm ID 1243475, in production audit), affected range `>=7.0.0 <7.30.1`.
-- [GHSA-qrxm-fqhp-jwvm](https://github.com/advisories/GHSA-qrxm-fqhp-jwvm) (high, npm ID 1243478, in production audit), affected range `>=7.0.0 <7.30.1`.
-- [GHSA-9fm3-97px-rjf6](https://github.com/advisories/GHSA-9fm3-97px-rjf6) (moderate, npm ID 1243481, in production audit), affected range `>=7.0.0 <7.30.1`.
-- [GHSA-55wc-3pg8-jfw6](https://github.com/advisories/GHSA-55wc-3pg8-jfw6) (moderate, npm ID 1243484, in production audit), affected range `>=7.15.0 <7.30.1`.
 
 ### `zod`
 
 - Full audit reports **high** severity. Affected locked versions `3.25.76`, `4.4.3`. npm reports a fix without specifying a target version.
-  - `eslint-config-next@16.2.9 → eslint-plugin-react-hooks@7.1.1 → zod@4.4.3`
+  - `eslint-config-next@16.4.5 → eslint-plugin-react-hooks@7.1.1 → zod@4.4.3`
   - `shadcn@4.11.1 → @modelcontextprotocol/sdk@1.29.0 → zod@4.4.3`
   - `shadcn@4.11.1 → zod@3.25.76`
 - Production audit reports **high** severity. Affected locked versions `3.25.76`, `4.4.3`. npm reports a fix without specifying a target version.

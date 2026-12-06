@@ -3,6 +3,7 @@ import Script from "next/script";
 const GA_MEASUREMENT_ID = "G-YLX6DZ2X31";
 
 export function GoogleAnalytics() {
+  if (process.env.NEXT_PUBLIC_DISABLE_ANALYTICS === "true") return null;
   return (
     <>
       <Script

@@ -121,34 +121,49 @@ function parsePage(html: string, pageUrl: URL) {
   };
 }
 
-async function readPage(origin: string, path: string) {
+interface HttpPage {
+  status: number;
+  headers: Headers;
+  body: string;
+}
+
+type ReadResponse = (url: URL) => Promise<HttpPage>;
+
+async function readLocalResponse(url: URL): Promise<HttpPage> {
+  const response = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(15_000) });
+  return { status: response.status, headers: response.headers, body: await response.text() };
+}
+
+async function readPage(origin: string, path: string, readResponse: ReadResponse) {
   const url = new URL(path, origin);
   if (url.origin !== new URL(origin).origin) throw new Error("Non-local route path: " + path);
-  const response = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(15_000) });
-  const rawLocation = response.headers.get("location");
+  const { status, headers, body } = await readResponse(url);
+  const rawLocation = headers.get("location");
   const locationUrl = rawLocation ? new URL(rawLocation, url) : null;
   const location = locationUrl?.origin === url.origin
     ? locationUrl.pathname + locationUrl.search
     : rawLocation;
-  const contentType = response.headers.get("content-type")?.split(";")[0] ?? null;
-  const body = await response.text();
+  const contentType = headers.get("content-type")?.split(";")[0] ?? null;
   const { crawlLinks, semantics, ...metadata } = parsePage(contentType === "text/html" ? body : "", url);
   return {
     path,
-    status: response.status,
+    status,
     location,
     contentType,
     ...metadata,
     crawlLinks,
-    semantics: { ...semantics, xRobotsTag: response.headers.get("x-robots-tag") },
+    semantics: { ...semantics, xRobotsTag: headers.get("x-robots-tag") },
     robotsTxt: path === "/robots.txt" ? body : null,
   };
 }
 
-export async function captureBaseline(origin: string) {
+export async function captureBaseline(origin: string, options?: { remotePreview?: ReadResponse }) {
   const base = new URL(origin);
-  if (!["127.0.0.1", "localhost", "[::1]"].includes(base.hostname)) {
-    throw new Error("Capture requires a locally running production build");
+  const local = ["127.0.0.1", "localhost", "[::1]"].includes(base.hostname);
+  const preview = base.protocol === "https:" && base.hostname.endsWith(".workers.dev") ? options?.remotePreview : undefined;
+  const readResponse = local ? readLocalResponse : preview;
+  if (!readResponse) {
+    throw new Error("Capture requires a locally running build or the isolated Cloudflare preview");
   }
   const legacy = await readFile(legacyFile, "utf8");
   const registry = JSON.parse(await readFile(registryFile, "utf8"));
@@ -157,18 +172,15 @@ export async function captureBaseline(origin: string) {
   const legacyPaths = [...new Set(legacy.trim().split(/\r?\n/).slice(1).map((row) =>
     new URL(row.trim().replace(/^"|"$/g, "")).pathname.replace(/\/$/, "") || "/",
   ))].sort();
-  const sitemapResponse = await fetch(new URL("/sitemap.xml", base), {
-    redirect: "manual",
-    signal: AbortSignal.timeout(15_000),
-  });
-  if (!sitemapResponse.ok) throw new Error(`Sitemap returned HTTP ${sitemapResponse.status}`);
-  const sitemap = parseSitemap(await sitemapResponse.text());
+  const sitemapResponse = await readResponse(new URL("/sitemap.xml", base));
+  if (sitemapResponse.status !== 200) throw new Error("Sitemap returned HTTP " + sitemapResponse.status);
+  const sitemap = parseSitemap(sitemapResponse.body);
 
   const pages = new Map<string, Awaited<ReturnType<typeof readPage>>>();
   let pending = [...new Set([...legacyPaths, ...registeredPaths, ...sitemap.map(({ loc }) => new URL(loc).pathname)])].sort();
   // Crawl links from the catalog as well, including the archive categories absent from the sitemap.
   while (pending.length) {
-    const batch = await Promise.all(pending.splice(0, 8).map((path) => readPage(origin, path)));
+    const batch = await Promise.all(pending.splice(0, 8).map((path) => readPage(origin, path, readResponse)));
     for (const page of batch) pages.set(page.path, page);
     if (!pending.length) {
       pending = [...new Set([...pages.values()].flatMap(({ crawlLinks }) => [...crawlLinks]))]
@@ -176,7 +188,7 @@ export async function captureBaseline(origin: string) {
     }
   }
 
-  const probePages = await Promise.all([...probes, ...endpoints].sort().map((path) => readPage(origin, path)));
+  const probePages = await Promise.all([...probes, ...endpoints].sort().map((path) => readPage(origin, path, readResponse)));
   const orderedPages = [...pages.keys()].sort().map((path) => pages.get(path)!);
   const routes = {
     legacyPaths,

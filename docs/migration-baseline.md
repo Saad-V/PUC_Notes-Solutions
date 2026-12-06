@@ -4,7 +4,7 @@ The baseline uses source commit `87d5d4e` and the Next.js production server. The
 
 ## Reproduce the checks
 
-Use Node.js 24 as in CI and run these commands from the repository root.
+Use Node.js 24 as in CI and run these commands from the repository root. See the [Cloudflare runbook](cloudflare-migration.md) for Phase 2 commands and results.
 
 ```sh
 npm ci
@@ -16,7 +16,7 @@ npx --no-install playwright install chromium
 npm run test:e2e
 ```
 
-CI runs on pull requests, pushes to `main`, and manual dispatch. Lint, type checking, unit tests, and the fixture build and browser suite report independently. The baseline build supplies a dummy Resend key and a fixture GAM network code, disables configured AdSense, and uses the sitemap's existing default date. The browser context intercepts external requests, including the first request of a PDF popup, and blocks contact submissions. The contact tests replace Resend at the module boundary. Tests use the loopback production server and Chromium desktop and Pixel 7 emulation.
+CI runs on pull requests, pushes to `main`, and manual dispatch. Lint, type checking, unit tests, and the fixture build and browser suite report independently. The original Next.js capture used a dummy Resend key and a fixture GAM network code. The Cloudflare fixture keeps the GAM test code and sitemap date and builds without a Resend key. The browser context intercepts external requests, including the first request of a PDF popup, and blocks contact submissions. The contact tests replace Resend at the module boundary. The independent baseline was recorded on the loopback Next.js server. The migration suite compares the fixture with local Wrangler using Chromium desktop and Pixel 7 emulation.
 
 The browser suite uses the compiled app. Run `npm run build:baseline` again after changing app code or a build-time variable. Linux runners without the necessary browser system libraries can install them using `npx --no-install playwright install --with-deps chromium`.
 
@@ -32,7 +32,7 @@ To reproduce the semantic snapshot, start the fixture build on loopback. Run the
 
 ```sh
 npm run build:baseline
-npm run start -- --hostname 127.0.0.1 --port 4317
+npm run start -- --port 4317
 ```
 
 ```sh
@@ -40,7 +40,7 @@ npm run baseline:capture
 git diff -- tests/baseline/semantics.json
 ```
 
-For manual capture on a clean shell, set the same dummy `RESEND_API_KEY=re_baseline_fixture_only` in the environment before starting the server. Stop that server before running the Playwright suite, which starts its own server. Review any differences against the approved change and the pre-cutover production baseline. The separate `npm run baseline:content` command refreshes content fingerprints for approved catalog changes.
+Stop the manual Wrangler server before running the browser suite, which starts its own server. Review any differences against the approved change and the pre-cutover reference. The separate \`npm run baseline:content\` command refreshes content fingerprints for approved catalog changes.
 
 The fixture build's 287 sitemap URLs matched the ordered production sitemap when this baseline was recorded. The checks use local HTTP responses for page metadata and status comparisons. Live delivery, ad fill, analytics ingestion, individual document permissions, and physical mobile devices are outside this verification.
 

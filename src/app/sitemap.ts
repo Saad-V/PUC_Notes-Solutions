@@ -1,6 +1,8 @@
 import { MetadataRoute } from 'next';
 import { getAllSlugs, getAllCategorySlugs } from '@/lib/data';
 
+export const dynamic = "force-static";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const slugs = getAllSlugs();
   const baseUrl = 'https://www.pucnotes-solutions.com';

@@ -1,0 +1,36 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "puc-notes-solutions",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-06",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api", "/api/*", "!/_next/*"]
+  },
+  "vars": { "CONTACT_MODE": "disabled" },
+  "ratelimits": [
+    { "name": "CONTACT_RATE_LIMITER", "namespace_id": "7130601", "simple": { "limit": 5, "period": 60 } }
+  ],
+  "env": {
+    "preview": {
+      "name": "puc-notes-migration-preview",
+      "workers_dev": true,
+      "preview_urls": false,
+      "assets": {
+        "directory": "./out-preview",
+        "binding": "ASSETS",
+        "html_handling": "drop-trailing-slash",
+        "not_found_handling": "404-page",
+        "run_worker_first": ["/api", "/api/*", "!/_next/*"]
+      },
+      // Contact delivery is disabled in preview, so it needs no rate-limit namespace.
+      "ratelimits": [],
+      "vars": { "CONTACT_MODE": "disabled", "PUC_PREVIEW": "1", "PUC_TRACE_ROUTING": "1" }
+    }
+  }
+}
