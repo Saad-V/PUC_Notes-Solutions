@@ -28,6 +28,8 @@
         "not_found_handling": "404-page",
         "run_worker_first": ["/api", "/api/*", "!/_next/*"]
       },
+      // Contact delivery is disabled in preview, so it needs no rate-limit namespace.
+      "ratelimits": [],
       "vars": { "CONTACT_MODE": "disabled", "PUC_PREVIEW": "1", "PUC_TRACE_ROUTING": "1" }
     }
   }

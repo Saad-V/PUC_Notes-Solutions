@@ -13,7 +13,7 @@ const static404 = {
 };
 
 test("production build preserves routes, sitemap, statuses and rendered metadata", async ({ baseURL }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(process.env.PUC_PREVIEW_URL ? 300_000 : 120_000);
   const preview = Boolean(process.env.PUC_PREVIEW_URL) || process.env.PUC_PREVIEW_LOCAL === "1";
   const { routes: actual, semantics } = await captureBaseline(baseURL!, { preview });
   if (preview) {

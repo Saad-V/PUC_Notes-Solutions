@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { readdirSync, renameSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { inspectExport } from "./inspect-export.mjs";
 
 const mode = process.argv[2] ?? "production";
 if (!["production", "fixture", "preview"].includes(mode)) throw new Error("Unknown static build mode");
@@ -43,3 +44,5 @@ const headers = [
 if (mode === "preview") headers.push("/*\n  X-Robots-Tag: noindex, nofollow");
 writeFileSync(resolve(directory, "_headers"), headers.join("\n\n") + "\n");
 console.log("Prepared " + paths.length + " permanent slash redirects in " + directory);
+
+console.log(JSON.stringify(inspectExport(directory), null, 2));
