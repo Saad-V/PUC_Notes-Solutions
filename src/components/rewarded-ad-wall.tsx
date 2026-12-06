@@ -232,17 +232,22 @@ export function RewardedAdWall({ children }: RewardedAdWallProps) {
   // ── Check existing unlock on mount ─────────
 
   useEffect(() => {
-    const stored = localStorage.getItem("pdf_unlock_until");
-    if (stored) {
-      const until = parseInt(stored, 10);
-      if (Date.now() < until) {
-        setIsUnlocked(true);
-        updateRemainingTime(until);
-      } else {
-        localStorage.removeItem("pdf_unlock_until");
+    let cancelled = false;
+    // Restore browser storage after hydration and ignore work from an unmounted effect.
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const stored = localStorage.getItem("pdf_unlock_until");
+      if (stored) {
+        const until = parseInt(stored, 10);
+        if (Date.now() < until) {
+          setIsUnlocked(true);
+          updateRemainingTime(until);
+        } else {
+          localStorage.removeItem("pdf_unlock_until");
+        }
       }
-    }
-    setIsChecking(false);
+      setIsChecking(false);
+    });
 
     // Live countdown of remaining time
     const interval = setInterval(() => {
@@ -254,7 +259,10 @@ export function RewardedAdWall({ children }: RewardedAdWallProps) {
       }
     }, 1_000);
 
-    return () => clearInterval(interval);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
   }, [updateRemainingTime]);
 
   // ── Cleanup on unmount ─────────────────────
@@ -368,7 +376,7 @@ export function RewardedAdWall({ children }: RewardedAdWallProps) {
         // User completed the ad → grant reward
         gt.pubads().addEventListener(
           "rewardedSlotGranted",
-          (_evt: RewardedSlotGrantedEvent) => {
+          () => {
             grantedRef.current = true;
             setAdPhase("granted");
             // Brief delay so user sees "Reward Granted!" before unlock
@@ -379,7 +387,7 @@ export function RewardedAdWall({ children }: RewardedAdWallProps) {
         // Ad overlay was closed (may or may not have granted reward)
         gt.pubads().addEventListener(
           "rewardedSlotClosed",
-          (_evt: RewardedSlotClosedEvent) => {
+          () => {
             // Clean up the slot for potential retry
             if (slotRef.current) {
               gt.destroySlots([slotRef.current]);
@@ -399,7 +407,7 @@ export function RewardedAdWall({ children }: RewardedAdWallProps) {
         // Detect if ad fails to fill (no ad returned)
         gt.pubads().addEventListener(
           "slotRenderEnded",
-          (evt: any) => {
+          (evt) => {
             if (evt.slot === slotRef.current && evt.isEmpty) {
               console.warn("[RewardedAdWall] Ad failed to fill (empty) — using fallback");
               if (timeoutRef.current) {
