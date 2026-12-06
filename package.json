@@ -12,7 +12,7 @@
     "sync-data": "python Inventory/scripts/generate_data.py",
     "test": "vitest run",
     "typecheck": "tsc --noEmit --incremental false",
-    "build:baseline": "node tests/baseline/build.mjs fixture",
+    "build:baseline": "node tests/baseline/build.mjs",
     "test:e2e": "playwright test",
     "baseline:capture": "node tests/baseline/capture.mts",
     "baseline:content": "node tests/baseline/content-fingerprint.mjs",

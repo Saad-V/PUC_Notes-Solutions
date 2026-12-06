@@ -46,12 +46,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Build with fixture configuration
+      - name: Build and scan the fixture and Worker bundle
         run: npm run build:baseline
       - name: Install Chromium and system dependencies
         run: npx --no-install playwright install --with-deps chromium
-      - name: Verify asset limits and dry-run Worker bundle
-        run: node scripts/verify-artifacts.mjs
       - name: Run browser and HTTP baseline tests
         run: npm run test:e2e
       - name: Build isolated preview assets
@@ -79,6 +77,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Install Chromium and system dependencies
+        run: npx --no-install playwright install --with-deps chromium
       - name: Compare the preview against the migration baseline
         env:
           PUC_PREVIEW_URL: ${{ inputs.preview_url }}

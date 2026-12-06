@@ -1,1 +1,1 @@
-import "../../scripts/build-static.mjs";
+import "../../scripts/verify-artifacts.mjs";

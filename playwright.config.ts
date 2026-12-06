@@ -9,14 +9,32 @@ if (previewUrl && (!origin.startsWith("https://") || !new URL(origin).hostname.e
   throw new Error("PUC_PREVIEW_URL must identify the isolated Cloudflare workers.dev preview");
 }
 
+const preview = Boolean(previewUrl || localPreview);
+// Chromium serves the preview directly. Other hosts have no forwarding proxy.
+const previewProxy = {
+  server: "http://127.0.0.1:9",
+  bypass: new URL(origin).hostname,
+};
+
 export default defineConfig({
   testDir: "./tests/e2e",
   outputDir: previewUrl ? "test-results/preview-remote" : localPreview ? "test-results/preview" : "test-results/fixture",
   forbidOnly: Boolean(process.env.CI),
   reporter: "list",
   use: { baseURL: origin, serviceWorkers: "block", trace: "retain-on-failure" },
-  projects: previewUrl || localPreview ? [
-    { name: "cloudflare-preview", testMatch: ["seo.spec.mts", "preview.spec.ts"] },
+  workers: preview ? 2 : undefined,
+  projects: preview ? [
+    { name: "cloudflare-preview", testMatch: ["seo.spec.mts", "preview.spec.ts", "category-routes.spec.ts"] },
+    {
+      name: "preview-chromium",
+      testMatch: "static-browser.spec.ts",
+      use: { ...devices["Desktop Chrome"], proxy: previewProxy },
+    },
+    {
+      name: "preview-pwa",
+      testMatch: "network.spec.ts",
+      use: { ...devices["Desktop Chrome"], proxy: previewProxy, serviceWorkers: "allow" },
+    },
   ] : [
     { name: "desktop", testIgnore: ["network.spec.ts", "preview.spec.ts"], use: { ...devices["Desktop Chrome"] } },
     { name: "mobile", testMatch: "navigation.spec.ts", use: { ...devices["Pixel 7"] } },

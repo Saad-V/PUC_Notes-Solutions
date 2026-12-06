@@ -8,7 +8,7 @@ function expectPreview(response: APIResponse, status: number, worker = false) {
 }
 
 test("preview serves browser assets and RSC payloads directly", async ({ request }) => {
-  const home = await request.get("/");
+  const home = await request.get("/", { maxRedirects: 0 });
   expectPreview(home, 200);
   expect(home.headers()["content-type"]).toMatch(/^text\/html/);
   const nodes = parseDocument(await home.text()).children;
@@ -28,7 +28,7 @@ test("preview serves browser assets and RSC payloads directly", async ({ request
   ] as const;
 
   for (const [path, mime] of assets) {
-    expect(path).toMatch(/^\//);
+    expect(path).toMatch(/^\/(?!\/)/);
     const response = await request.get(path!, { maxRedirects: 0 });
     expectPreview(response, 200);
     expect(response.headers()["content-type"], path).toMatch(mime);

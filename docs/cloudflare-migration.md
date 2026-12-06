@@ -27,12 +27,11 @@ npm run typecheck
 npm test
 npm run build:baseline
 npx --no-install playwright install chromium
-node scripts/verify-artifacts.mjs
 npm run test:e2e
 npm run audit:report
 ```
 
-`build:baseline` emits `out/` with analytics and display ads disabled. The mocked rewarded suite uses a fixture network code and its own intercepted browser context. The PWA test and [network measurement](cloudflare-network.md) use normal browser caching and service workers without request interception.
+`build:baseline` emits `out/` with analytics and display ads disabled. The fixture command generates a fresh private canary before Next.js builds, passes it to the build and Wrangler dry run, and rejects the exact value in the static tree or Worker bundle. The mocked rewarded suite uses a fixture network code and its own intercepted browser context. The PWA test and [network measurement](cloudflare-network.md) use normal browser caching and service workers without request interception.
 
 To inspect the production site's current behavior, run `node scripts/smoke-production.mjs`. It performs a few GET requests and never submits the contact form or executes browser scripts.
 
@@ -60,17 +59,17 @@ See the isolated preview and local Wrangler results in the [preview verification
 | `CONTACT_MODE` | Worker variable | Defaults to `disabled`. Set to `live` only for the approved production deployment. `test` requires a mock service binding. |
 | `CONTACT_RATE_LIMITER` | Native Worker binding | Five submissions per minute per connecting IP in each Cloudflare location. A live deployment fails closed if the binding is absent. |
 | `NEXT_PUBLIC_ADSENSE_CLIENT_ID` | Production static build | Existing public publisher ID. Preview and fixture builds ignore it. |
-| `PUC_ENABLE_REWARDED_ADS`, `NEXT_PUBLIC_GAM_NETWORK_CODE` | Production static build | Live rewarded requests require the explicit flag and the GAM network code. Leave the flag unset pending independent policy and account verification. |
+| `PUC_ENABLE_REWARDED_ADS`, `NEXT_PUBLIC_GAM_NETWORK_CODE` | Production static build | Live rewarded requests require the explicit flag and the GAM network code. Leave the flag unset pending independent policy and account verification. With the flag off, the unlock button still runs the existing artificial five-second fallback countdown before granting a pass. |
 | `PUC_PREVIEW_LOCAL`, `PUC_PREVIEW_URL` | Tests only | Select the isolated Wrangler environment or an explicitly supplied `workers.dev` preview. |
 | `PUC_PREVIEW`, `PUC_TRACE_ROUTING` | Preview or local Worker | Enforce preview noindex and mail disablement, or annotate responses for routing verification. |
 
 No sender domain or inbox was verified from this workspace. Set Worker secrets through `wrangler secret put RESEND_API_KEY`, `wrangler secret put CONTACT_FROM`, and `wrangler secret put CONTACT_EMAIL` only in the intended account during the authorized rollout. Confirm delivery manually to a controlled inbox. Existing automated tests use a mocked provider, including real HTTP requests to the local Worker.
 
-The contact form uses strict JSON validation, a 24 KiB body limit, field limits and HTML escaping. Same-origin checks and native rate limiting keep dependencies and infrastructure small. Rate limiting is per Cloudflare location and approximate. Monitor shared campus and mobile IPs for false positives. Turnstile is an option if abuse warrants a bot challenge. It would add a browser flow and token-verification request, so this migration does not make it a dependency.
+The contact form uses strict JSON validation, a 24 KiB body limit, field limits and HTML escaping. Method, content type and origin are checked first. Enabled delivery uses native rate limiting before reading JSON, and malformed or oversized JSON consumes the same request allowance. Disabled or incompletely configured delivery returns 503 before reading the body. Rate limiting is per Cloudflare location and approximate. Monitor shared campus and mobile IPs for false positives. Turnstile is an option if abuse warrants a bot challenge. It would add a browser flow and token-verification request, so this migration does not make it a dependency.
 
 ## Security and release gates
 
-[The reproducible npm audit](dependency-audit.md) identifies direct and transitive advisories. The dedicated remediation commit upgraded Next.js and its ESLint config to 16.4.5, cross-spawn to 7.1.2, and proxy-addr to 2.0.8. The full Vercel baseline suite passed before subsequent hosting changes. Remaining findings include build and shadcn CLI dependencies; a production-scope npm result does not establish Worker reachability. Next.js is required for the build and the retained Vercel deployment still uses its own dependency versions. Confirm the retained deployment's patch level, check newly published advisories and audit the actual Worker bundle before approving a production cutover.
+[The reproducible npm audit](dependency-audit.md) identifies direct and transitive advisories. The [exposure review](cloudflare-dependency-exposure.md) covers the twelve original high-rated findings and the retained Vercel deployment. The dedicated remediation commit upgraded Next.js and its ESLint config to 16.4.5, cross-spawn to 7.1.2, and proxy-addr to 2.0.8. The full Vercel baseline suite passed before subsequent hosting changes. Remaining findings include build and shadcn CLI dependencies; a production-scope npm result does not establish Worker reachability. Next.js is required for the build and the retained Vercel deployment still uses its own dependency versions. Confirm the retained deployment's patch level, check newly published advisories and audit the actual Worker bundle before approving a production cutover.
 
 ## Cutover and rollback
 
