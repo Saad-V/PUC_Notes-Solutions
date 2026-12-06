@@ -1,11 +1,11 @@
 # Dependency exposure review
 
-Reviewed the migration and retained Vercel lockfiles against the npm advisory feed on December 6, 2026. The [migration audit](dependency-audit.md) records advisory IDs, dependency paths and npm’s proposed fixes. The table covers all twelve packages originally flagged as high.
+Reviewed the migration and retained Vercel lockfiles against the npm advisory feed on December 6, 2026. The [migration audit](dependency-audit.md) records advisory IDs, dependency paths and npm’s proposed fixes. The table covers all twelve packages originally flagged as high. The refreshed migration lockfile has ten high and zero critical package findings in both audit scopes.
 
 | Package | Where the affected code can run | Disposition |
 | --- | --- | --- |
-| `postcss` | Next.js/Tailwind CSS build. The affected behavior processes source-map references in CSS, which can matter if a contributor or package supplies untrusted build input. | Pin Tailwind’s PostCSS resolution to 8.5.23, the version already used by Next.js 16.4.5. This covers both high and moderate source-map findings at the shared PostCSS resolution. |
-| `source-map-js` | CSS toolchains process source maps at build time. The advisory describes a denial of service while consuming a malformed map. | Resolve to 1.3.0, already used under Vitest, within every existing consumer’s compatible range. |
+| `postcss` | Next.js/Tailwind CSS build. The affected behavior processes source-map references in CSS, which can matter if a contributor or package supplies untrusted build input. | Pin Tailwind’s PostCSS resolution to 8.5.23, the version already used by Next.js 16.4.5. This covers the shared resolution. [High advisory](https://github.com/advisories/GHSA-r28c-9q8g-f849) · [Later advisory](https://github.com/advisories/GHSA-fxqj-rqcc-2cmp) |
+| `source-map-js` | CSS toolchains process source maps at build time. The advisory describes a denial of service while consuming a malformed map. | Resolve to 1.3.0, already used under Vitest, within every existing consumer’s compatible range. [Advisory](https://github.com/advisories/GHSA-68fv-2mgg-jv7q) |
 | `browserslist` | Babel and the shadcn toolchain resolve browser targets. Any use here is driven by repository configuration and CI, outside the request path. | Keep as a build-tool risk. The fixed resolution also updates browser target datasets. Review generated assets with that update separately. |
 | `brace-expansion` | Linting and scaffolding glob expansion. The existing CI runs ESLint against repository-controlled paths. | Keep as a tooling risk. Upgrade each affected major within its parent range when validating glob behavior and lockfile resolution. |
 | `js-yaml` | ESLint and shadcn tool configuration discovery can parse YAML. No public route accepts YAML. | Keep as a tooling risk and treat contributed configuration as build input. The patched 4.x line starts at 4.3.2. |

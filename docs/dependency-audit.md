@@ -1,14 +1,14 @@
 # npm dependency audit
 
 Captured 2026-12-06 UTC with Node v25.2.1 and npm 11.6.2.
-Parsed lockfile SHA-256 `69d842854e96e18d43c7eca874e0e0421ddb9f31eacc2f540902a0e1908b2e71`.
+Parsed lockfile SHA-256 `9a11ef07098962c1e11fae8b9a86f5663de155da0fe3a4184a7e1cd2e9e682f7`.
 
 Run `npm ci` and `npm run audit:report` from the repository root to refresh this report. For the original registry output, run `npm audit --json` and `npm audit --omit=dev --json`. npm returns a nonzero status when it reports vulnerabilities. Results can change as the registry updates.
 
 | Scope | Low | Moderate | High | Critical | Affected packages |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Full dependency tree | 0 | 15 | 12 | 0 | 27 |
-| Production only | 0 | 8 | 12 | 0 | 20 |
+| Full dependency tree | 0 | 14 | 10 | 0 | 24 |
+| Production only | 0 | 8 | 10 | 0 | 18 |
 
 Counts are affected packages as reported by npm. A package can have multiple advisories or a finding inherited from another package. Paths show the shortest logical chain npm returned for each top-level dependency and affected version. A reported fix is a proposed resolution and needs compatibility checks and a fresh audit.
 
@@ -34,12 +34,6 @@ See the [runtime and cutover assessment](migration-baseline.md#dependency-risk-b
 - [GHSA-f897-62hf-6gxq](https://github.com/advisories/GHSA-f897-62hf-6gxq) (high, npm ID 1243488, in production audit), affected range `>=1.10.0 <1.30.1`.
 - [GHSA-6prh-2h8m-c8cw](https://github.com/advisories/GHSA-6prh-2h8m-c8cw) (moderate, npm ID 1244498, in production audit), affected range `<1.32.0`.
 - [GHSA-6qxp-vccf-f47h](https://github.com/advisories/GHSA-6qxp-vccf-f47h) (high, npm ID 1250728, in production audit), affected range `>=1.12.0 <1.31.0`.
-
-### `@tailwindcss/postcss`
-
-- Full audit reports **moderate** severity. Affected locked versions `4.3.1`. npm reports a fix without specifying a target version.
-  - `@tailwindcss/postcss@4.3.1`
-- npm also attributes this finding to `postcss`. See the corresponding package advisories.
 
 ### `@ts-morph/common`
 
@@ -187,16 +181,6 @@ See the [runtime and cutover assessment](migration-baseline.md#dependency-risk-b
 - [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) (moderate, npm ID 1244623, in production audit), affected range `>=7.0.0 <11.0.1`.
 - [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4) (moderate, npm ID 1251034, in production audit), affected range `>=7.4.0 <=11.0.7`.
 
-### `postcss`
-
-- Full audit reports **high** severity. Affected locked versions `8.5.15`. npm reports a fix without specifying a target version.
-  - `@tailwindcss/postcss@4.3.1 → postcss@8.5.15`
-  - `shadcn@4.11.1 → postcss@8.5.15`
-- Production audit reports **high** severity. Affected locked versions `8.5.15`. npm reports a fix without specifying a target version.
-  - `shadcn@4.11.1 → postcss@8.5.15`
-- [GHSA-fxqj-rqcc-2cmp](https://github.com/advisories/GHSA-fxqj-rqcc-2cmp) (moderate, npm ID 1130709, in production audit), affected range `<=8.5.22`.
-- [GHSA-r28c-9q8g-f849](https://github.com/advisories/GHSA-r28c-9q8g-f849) (high, npm ID 1139510, in production audit), affected range `<=8.5.17`.
-
 ### `postcss-selector-parser`
 
 - Both audits report **moderate** severity. Affected locked versions `7.1.4`. npm reports a fix without specifying a target version.
@@ -216,16 +200,6 @@ See the [runtime and cutover assessment](migration-baseline.md#dependency-risk-b
 - Both audits report **high** severity. Affected locked versions `4.11.1`. npm reports a fix without specifying a target version.
   - `shadcn@4.11.1`
 - npm also attributes this finding to `ts-morph`, `zod`. See the corresponding package advisories.
-
-### `source-map-js`
-
-- Full audit reports **high** severity. Affected locked versions `1.2.1`. npm reports a fix without specifying a target version.
-  - `@tailwindcss/postcss@4.3.1 → @tailwindcss/node@4.3.1 → source-map-js@1.2.1`
-  - `next@16.4.5 → postcss@8.5.23 → source-map-js@1.2.1`
-- Production audit reports **high** severity. Affected locked versions `1.2.1`. npm reports a fix without specifying a target version.
-  - `next@16.4.5 → postcss@8.5.23 → source-map-js@1.2.1`
-  - `shadcn@4.11.1 → postcss@8.5.15 → source-map-js@1.2.1`
-- [GHSA-68fv-2mgg-jv7q](https://github.com/advisories/GHSA-68fv-2mgg-jv7q) (high, npm ID 1241209, in production audit), affected range `>=1.0.0 <1.2.2`.
 
 ### `systeminformation`
 
