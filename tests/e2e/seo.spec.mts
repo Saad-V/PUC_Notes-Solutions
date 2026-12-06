@@ -12,10 +12,20 @@ const static404 = {
   ],
 };
 
-test("production build preserves routes, sitemap, statuses and rendered metadata", async ({ baseURL }) => {
-  test.setTimeout(process.env.PUC_PREVIEW_URL ? 300_000 : 120_000);
-  const preview = Boolean(process.env.PUC_PREVIEW_URL) || process.env.PUC_PREVIEW_LOCAL === "1";
-  const { routes: actual, semantics } = await captureBaseline(baseURL!, { preview });
+test("production build preserves routes, sitemap, statuses and rendered metadata", async ({ baseURL, request }) => {
+  const remote = Boolean(process.env.PUC_PREVIEW_URL);
+  test.setTimeout(remote ? 300_000 : 120_000);
+  const preview = remote || process.env.PUC_PREVIEW_LOCAL === "1";
+  const { routes: actual, semantics } = await captureBaseline(baseURL!, {
+    remotePreview: remote ? async (url) => {
+      const response = await request.get(url.href, { maxRedirects: 0, maxRetries: 1, timeout: 25_000 });
+      try {
+        return { status: response.status(), headers: new Headers(response.headers()), body: await response.text() };
+      } finally {
+        await response.dispose();
+      }
+    } : undefined,
+  });
   if (preview) {
     for (const page of [...semantics.pages, ...semantics.probes]) {
       deepStrictEqual(page.xRobotsTag, "noindex, nofollow", page.path + " preview indexing protection");

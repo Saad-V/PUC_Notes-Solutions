@@ -12,7 +12,7 @@ Wrangler's default HTML slash redirect is temporary. The build writes explicit 3
 
 The standalone static 404 file includes the framework's 404 heading and normal site navigation in its initial HTML. In the original server response, those headings and links were absent from the initial 404 HTML. The test lists the exact allowed heading and navigation differences for the two missing-path probes and still requires HTTP 404 and the original noindex directive. This preserves the default framework error page without routing those navigations through application code.
 
-The combined design met the local routing checks. If a deployed preview shows sustained Worker invocations for ordinary missing assets or page traffic, measure the patterns and daily request budget before cutover. A separate API Worker attached only to the same-host `/api/*` route, with an asset-only site Worker, can isolate API invocations from static traffic. That architecture would require validating route precedence on the production zone. The current repository keeps a single Worker.
+The combined design met local routing checks and the [controlled edge sample](cloudflare-preview-verification.md). If deployed telemetry shows sustained Worker invocations for ordinary missing assets or page traffic, measure the patterns and daily request budget before cutover. A separate API Worker attached only to the same-host `/api/*` route, with an asset-only site Worker, can isolate API invocations from static traffic. That architecture would require validating route precedence on the production zone. The current repository keeps a single Worker.
 
 The verified fixture export contains 4,869 files and 105,872,082 bytes before Wrangler processes control files. The largest single asset is `model-papers.html` at 2,139,584 bytes. Both are below the Workers Free limits of 20,000 files and 25 MiB per asset. The Worker bundle is separate from the static tree.
 
@@ -41,14 +41,14 @@ To inspect the production site's current behavior, run `node scripts/smoke-produ
 ```sh
 npm run build:preview
 PUC_PREVIEW_LOCAL=1 npm run test:e2e
-wrangler login
+npx --no-install wrangler whoami
 npm run preview:deploy
 PUC_PREVIEW_URL=https://puc-notes-migration-preview.YOUR-SUBDOMAIN.workers.dev npm run test:e2e
 ```
 
 The preview has its own Worker name and builds into `out-preview/`. It emits `X-Robots-Tag: noindex, nofollow` for assets and Worker responses. Analytics, display ads, live rewarded ads, and contact delivery are disabled. The preview needs no Resend secrets, and the remote test target makes read-only requests. For terminal commands, use `npx --no-install wrangler` when Wrangler is not globally installed.
 
-Wrangler reported that this workspace was unauthenticated. No remote Cloudflare preview or production deployment was performed. The preview suite verifies the configuration in local Wrangler. Re-run it against an authenticated preview and use Worker telemetry to confirm real invocation rates before cutover.
+See the isolated preview and local Wrangler results in the [preview verification](cloudflare-preview-verification.md). Wrangler bindings are environment-specific. Preview declares an empty rate-limit binding list because contact delivery is disabled and preview exits before rate limiting or delivery. The production binding remains configured and the local contact HTTP tests exercise throttling with a mock. Authenticate only if `wrangler whoami` reports that authorization is missing.
 
 ## Environment and mail
 

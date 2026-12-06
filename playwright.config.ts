@@ -11,7 +11,7 @@ if (previewUrl && (!origin.startsWith("https://") || !new URL(origin).hostname.e
 
 export default defineConfig({
   testDir: "./tests/e2e",
-  outputDir: previewUrl || localPreview ? "test-results/preview" : "test-results/fixture",
+  outputDir: previewUrl ? "test-results/preview-remote" : localPreview ? "test-results/preview" : "test-results/fixture",
   forbidOnly: Boolean(process.env.CI),
   reporter: "list",
   use: { baseURL: origin, serviceWorkers: "block", trace: "retain-on-failure" },
