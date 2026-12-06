@@ -45,7 +45,15 @@ jobs:
         run: npm run build:baseline
       - name: Install Chromium and system dependencies
         run: npx --no-install playwright install --with-deps chromium
+      - name: Verify asset limits and dry-run Worker bundle
+        run: node scripts/verify-artifacts.mjs
       - name: Run browser and HTTP baseline tests
+        run: npm run test:e2e
+      - name: Build isolated preview assets
+        run: npm run build:preview
+      - name: Check preview indexing and semantic parity locally
+        env:
+          PUC_PREVIEW_LOCAL: '1'
         run: npm run test:e2e
       - uses: actions/upload-artifact@v7
         if: failure()

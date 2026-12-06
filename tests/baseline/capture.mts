@@ -145,10 +145,12 @@ async function readPage(origin: string, path: string) {
   };
 }
 
-export async function captureBaseline(origin: string) {
+export async function captureBaseline(origin: string, options?: { preview?: boolean }) {
   const base = new URL(origin);
-  if (!["127.0.0.1", "localhost", "[::1]"].includes(base.hostname)) {
-    throw new Error("Capture requires a locally running production build");
+  const local = ["127.0.0.1", "localhost", "[::1]"].includes(base.hostname);
+  const preview = options?.preview && base.protocol === "https:" && base.hostname.endsWith(".workers.dev");
+  if (!local && !preview) {
+    throw new Error("Capture requires a locally running build or the isolated Cloudflare preview");
   }
   const legacy = await readFile(legacyFile, "utf8");
   const registry = JSON.parse(await readFile(registryFile, "utf8"));

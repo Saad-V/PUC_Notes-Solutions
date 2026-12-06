@@ -1,9 +1,7 @@
 import { expect, test as base } from "@playwright/test";
 
-const origin = "http://127.0.0.1:4317";
-
 export const test = base.extend<{ isolatedBrowser: void }>({
-  isolatedBrowser: [async ({ context, page }, use) => {
+  isolatedBrowser: [async ({ baseURL: origin, context, page }, use) => {
     // Intercept even the first request of a PDF popup and block real ad, mail, and analytics traffic.
     await context.route("**/*", async (route) => {
       const request = route.request();
