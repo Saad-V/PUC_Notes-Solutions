@@ -84,6 +84,23 @@ export async function handleContact(request: Request, env: ContactEnv): Promise<
   const suppliedOrigin = request.headers.get("origin");
   if (suppliedOrigin && suppliedOrigin !== origin) return json({ error: "Request origin is not allowed." }, 403);
 
+  const mock = env.CONTACT_MODE === "test" ? env.RESEND_TEST : undefined;
+  const live = env.CONTACT_MODE === "live" && env.CONTACT_RATE_LIMITER && env.RESEND_API_KEY;
+  if (env.PUC_PREVIEW === "1" || (!mock && !live) || !validEmail(env.CONTACT_FROM) || !validEmail(env.CONTACT_EMAIL)) {
+    return json(unavailable, 503);
+  }
+
+  try {
+    if (env.CONTACT_RATE_LIMITER) {
+      const identity = request.headers.get("CF-Connecting-IP") ?? "unknown";
+      if (!(await env.CONTACT_RATE_LIMITER.limit({ key: identity })).success) {
+        return json({ error: "Too many requests. Please try again later." }, 429, { "Retry-After": "60" });
+      }
+    }
+  } catch {
+    return json({ error: "An unexpected error occurred. Please try again later." }, 500);
+  }
+
   let body: unknown;
   try {
     body = await readJson(request);
@@ -111,19 +128,7 @@ export async function handleContact(request: Request, env: ContactEnv): Promise<
     return json({ error: "A form field is invalid or too long." }, 400);
   }
 
-  const mock = env.CONTACT_MODE === "test" ? env.RESEND_TEST : undefined;
-  const live = env.CONTACT_MODE === "live" && env.CONTACT_RATE_LIMITER && env.RESEND_API_KEY;
-  if (env.PUC_PREVIEW === "1" || (!mock && !live) || !validEmail(env.CONTACT_FROM) || !validEmail(env.CONTACT_EMAIL)) {
-    return json(unavailable, 503);
-  }
-
   try {
-    if (env.CONTACT_RATE_LIMITER) {
-      const identity = request.headers.get("CF-Connecting-IP") ?? "unknown";
-      if (!(await env.CONTACT_RATE_LIMITER.limit({ key: identity })).success) {
-        return json({ error: "Too many requests. Please try again later." }, 429, { "Retry-After": "60" });
-      }
-    }
     const html = [
       "<h2>New Contact Form Submission</h2>",
       "<p>Name: " + escapeHtml(typeof name === "string" ? name.trim() || "Anonymous" : "Anonymous") + "</p>",

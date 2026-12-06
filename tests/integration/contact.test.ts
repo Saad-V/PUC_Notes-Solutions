@@ -78,6 +78,61 @@ describe("POST /api/contact", () => {
     expect(send).not.toHaveBeenCalled();
   });
 
+  it("charges repeated invalid and oversized submissions before parsing", async () => {
+    const limit = vi.fn()
+      .mockResolvedValueOnce({ success: true })
+      .mockResolvedValueOnce({ success: true })
+      .mockResolvedValueOnce({ success: true })
+      .mockResolvedValue({ success: false });
+    const configuration = { ...env, CONTACT_RATE_LIMITER: { limit } };
+    const submission = (body = "{") => new Request("http://localhost/api/contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": "192.0.2.1" },
+      body,
+    });
+    expect((await handleContact(submission(), configuration)).status).toBe(400);
+    expect((await handleContact(submission(), configuration)).status).toBe(400);
+    expect((await handleContact(submission(JSON.stringify({ ...form, message: "x".repeat(25 * 1024) })), configuration)).status).toBe(413);
+    const request = submission();
+    const stream = vi.spyOn(request, "body", "get");
+    const response = await handleContact(request, configuration);
+    expect(response.status).toBe(429);
+    expect(response.headers.get("retry-after")).toBe("60");
+    expect(limit.mock.calls).toEqual(Array.from({ length: 4 }, () => [{ key: "192.0.2.1" }]));
+    expect(stream).not.toHaveBeenCalled();
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("rejects method, media type and origin before charging the limiter", async () => {
+    const limit = vi.fn(async () => ({ success: false }));
+    const configuration = { ...env, CONTACT_RATE_LIMITER: { limit } };
+    const url = "http://localhost/api/contact";
+    expect((await handleContact(new Request(url), configuration)).status).toBe(405);
+    expect((await handleContact(new Request(url, { method: "POST", body: "text" }), configuration)).status).toBe(415);
+    const foreign = new Request(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: "https://elsewhere.example.test" },
+    });
+    expect((await handleContact(foreign, configuration)).status).toBe(403);
+    expect(limit).not.toHaveBeenCalled();
+  });
+
+  it("fails closed with missing live configuration and does not read the body", async () => {
+    for (const configuration of [
+      { ...env, CONTACT_MODE: "live" as const, RESEND_API_KEY: "synthetic-not-a-key" },
+      { ...env, CONTACT_MODE: "live" as const, CONTACT_RATE_LIMITER: { limit: vi.fn() } },
+      { ...env, CONTACT_FROM: undefined },
+    ]) {
+      const request = new Request("http://localhost/api/contact", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: "{",
+      });
+      const stream = vi.spyOn(request, "body", "get");
+      expect((await handleContact(request, configuration)).status).toBe(503);
+      expect(stream).not.toHaveBeenCalled();
+    }
+    expect(send).not.toHaveBeenCalled();
+  });
+
   it("rejects rate-limited submissions before delivery", async () => {
     const limit = vi.fn(async () => ({ success: false }));
     const response = await submit(form, { ...env, CONTACT_RATE_LIMITER: { limit } });
